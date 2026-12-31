@@ -3,276 +3,1355 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>README Generator</title>
+    <title>README Generator // dogenado</title>
+    <meta name="description" content="Forge a clean, markdown-ready README from ASCII art and project data. A free dev tool by dogenado.">
+    <meta name="theme-color" content="#06080b">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Courier New', monospace;
-            background: #0a0a0a;
-            color: #e0e0e0;
+        :root {
+            --bg: #06080b;
+            --yellow: #fcee0a;
+            --cyan: #2ce8f5;
+            --red: #ff2a55;
+            --magenta: #ff2e88;
+            --green: #5dffb0;
+            --text: #e8f3f6;
+            --muted: #93a7b2;
+            --font-display: 'Rajdhani', 'Arial Narrow', 'Segoe UI', sans-serif;
+            --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+            --hud-h: 40px;
+        }
+
+        *, *::before, *::after {
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            box-sizing: border-box;
         }
-        .container {
+
+        html {
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            color: var(--text);
+            background: var(--bg);
+            min-height: 100vh;
+            min-height: 100dvh;
+            overflow-x: hidden;
             display: flex;
-            gap: 20px;
-            max-width: 1400px;
-            margin: 0 auto;
+            flex-direction: column;
+            padding-top: var(--hud-h);
+            accent-color: var(--yellow);
+            -webkit-font-smoothing: antialiased;
         }
-        .input-section {
-            flex: 1;
-            max-width: 500px;
+
+        ::selection {
+            background: var(--yellow);
+            color: var(--bg);
         }
-        .output-section {
-            flex: 1;
+
+        a { color: inherit; }
+        img { display: block; max-width: 100%; }
+
+        /* ============ BACKGROUND ============ */
+        .bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background:
+                radial-gradient(1000px 640px at 12% 18%, rgba(44, 232, 245, 0.09), transparent 62%),
+                radial-gradient(860px 580px at 90% 84%, rgba(252, 238, 10, 0.045), transparent 62%),
+                linear-gradient(160deg, #05070a 0%, #090d13 46%, #06080b 100%);
         }
-        .form-group {
-            margin-bottom: 15px;
+
+        .bg-logo {
+            position: absolute;
+            top: 48%;
+            left: 50%;
+            width: min(96vmin, 800px);
+            height: min(96vmin, 800px);
+            transform: translate(-50%, -50%);
+            background: url('logo-transparent.png') center / contain no-repeat;
+            opacity: 0.055;
         }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            color: #ccc;
+
+        .bg-grid {
+            position: absolute;
+            left: -30%;
+            right: -30%;
+            bottom: -2%;
+            height: 52vh;
+            opacity: 0.5;
+            background-image:
+                linear-gradient(rgba(44, 232, 245, 0.26) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(44, 232, 245, 0.22) 1px, transparent 1px);
+            background-size: 88px 52px;
+            transform: perspective(360px) rotateX(65deg);
+            transform-origin: 50% 100%;
+            -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 38%, transparent 82%);
+            mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.45) 38%, transparent 82%);
+            animation: grid-scroll 5.5s linear infinite;
         }
-        input, select, textarea {
+
+        @keyframes grid-scroll {
+            from { background-position: 0 0, 0 0; }
+            to   { background-position: 0 52px, 0 0; }
+        }
+
+        .bg-sweep {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 0;
+            height: 26vh;
+            background: linear-gradient(
+                to bottom,
+                transparent,
+                rgba(44, 232, 245, 0.045) 42%,
+                rgba(44, 232, 245, 0.1) 50%,
+                rgba(44, 232, 245, 0.045) 58%,
+                transparent
+            );
+            animation: sweep 9s linear infinite;
+        }
+
+        @keyframes sweep {
+            from { transform: translateY(-30vh); }
+            to   { transform: translateY(112vh); }
+        }
+
+        .fx-scanlines {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            pointer-events: none;
+            opacity: 0.36;
+            background: repeating-linear-gradient(
+                to bottom,
+                rgba(0, 0, 0, 0.22) 0,
+                rgba(0, 0, 0, 0.22) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+        }
+
+        .fx-grain {
+            position: fixed;
+            inset: -100px;
+            z-index: 71;
+            pointer-events: none;
+            opacity: 0.06;
+            mix-blend-mode: overlay;
+            filter: grayscale(1) contrast(1.3);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+            animation: grain 0.9s steps(3) infinite;
+        }
+
+        @keyframes grain {
+            0%   { transform: translate3d(0, 0, 0); }
+            33%  { transform: translate3d(-40px, 30px, 0); }
+            66%  { transform: translate3d(35px, -25px, 0); }
+            100% { transform: translate3d(0, 0, 0); }
+        }
+
+        .fx-vignette {
+            position: fixed;
+            inset: 0;
+            z-index: 69;
+            pointer-events: none;
+            background: radial-gradient(ellipse 92% 88% at 50% 45%, transparent 58%, rgba(2, 3, 5, 0.6) 100%);
+        }
+
+        /* ============ HUD BAR ============ */
+        .hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--hud-h);
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0 clamp(0.9rem, 3vw, 2.25rem);
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+            background: linear-gradient(180deg, rgba(6, 8, 11, 0.95), rgba(6, 8, 11, 0.72));
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(44, 232, 245, 0.14);
+        }
+
+        .hud-side {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.55rem;
+            min-width: 0;
+        }
+
+        .hud-dot {
+            flex: 0 0 auto;
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            transform: rotate(45deg);
+            animation: pulse 2.4s ease-in-out infinite;
+        }
+
+        .hud .ok { color: var(--green); }
+        .hud .hud-sep { color: rgba(252, 238, 10, 0.75); }
+
+        .hud-center {
+            color: rgba(147, 167, 178, 0.8);
+        }
+
+        .hud-center b {
+            color: var(--yellow);
+            font-weight: 400;
+        }
+
+        .hud-clock {
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            min-width: 8ch;
+            text-align: right;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        /* ============ LAYOUT ============ */
+        .shell {
+            position: relative;
+            z-index: 2;
+            flex: 1 1 auto;
             width: 100%;
-            padding: 8px;
-            background: #222;
-            border: 1px solid #444;
-            color: #fff;
-            font-family: 'Courier New', monospace;
+            max-width: 1480px;
+            margin: 0 auto;
+            padding: clamp(0.9rem, 2.2vh, 1.5rem) clamp(1rem, 3vw, 2.5rem) 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(0.85rem, 1.8vh, 1.15rem);
+            min-height: 0;
         }
-        button {
-            padding: 8px 15px;
-            background: #333;
-            color: #fff;
-            border: 1px solid #555;
-            cursor: pointer;
-            margin-right: 10px;
+
+        /* ============ PAGE HEADER ============ */
+        .page-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.5rem;
         }
-        button:hover {
-            background: #444;
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.3rem 0.5rem;
+            margin-bottom: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--cyan);
         }
-        .section {
-            margin-bottom: 20px;
+
+        .eyebrow .slash { color: var(--yellow); }
+
+        .eyebrow-node {
+            padding: 0.22rem 0.42rem 0.16rem;
+            font-size: 0.85em;
+            letter-spacing: 0.14em;
+            color: var(--bg);
+            background: var(--cyan);
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%);
         }
-        #readmeOutput {
-            background: #111;
-            color: #fff;
-            padding: 15px;
-            border: 1px solid #333;
-            font-family: 'Courier New', monospace;
-            font-size: 13px;
-            line-height: 1.2;
-            white-space: pre;
-            overflow-x: auto;
-            height: 80vh;
+
+        .page-title {
+            position: relative;
+            isolation: isolate;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: clamp(2rem, 3.2vw, 2.9rem);
+            line-height: 0.9;
+            letter-spacing: 0.035em;
+            text-transform: uppercase;
+            color: var(--yellow);
+            white-space: nowrap;
+            text-shadow: 0 0 24px rgba(252, 238, 10, 0.2);
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .glitch::before {
+            z-index: -1;
+            color: var(--cyan);
+            animation: glitch-a 7s infinite steps(1) both;
+        }
+
+        .glitch::after {
+            z-index: -2;
+            color: var(--magenta);
+            animation: glitch-b 7s 0.35s infinite steps(1) both;
+        }
+
+        @keyframes glitch-a {
+            0%, 84%, 100% { clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+            85% { clip-path: inset(8% 0 64% 0);  transform: translate(-7px, -1px); }
+            87% { clip-path: inset(46% 0 32% 0); transform: translate(6px, 1px); }
+            89% { clip-path: inset(74% 0 6% 0);  transform: translate(-5px, 0); }
+            91% { clip-path: inset(22% 0 58% 0); transform: translate(7px, -1px); }
+            93% { clip-path: inset(0 0 100% 0);  transform: translate(0, 0); }
+        }
+
+        @keyframes glitch-b {
+            0%, 84%, 100% { clip-path: inset(100% 0 0 0); transform: translate(0, 0); }
+            86% { clip-path: inset(60% 0 18% 0); transform: translate(7px, 1px); }
+            88% { clip-path: inset(12% 0 70% 0); transform: translate(-6px, -1px); }
+            90% { clip-path: inset(36% 0 44% 0); transform: translate(5px, 1px); }
+            92% { clip-path: inset(80% 0 2% 0);  transform: translate(-7px, 0); }
+            94% { clip-path: inset(100% 0 0 0);  transform: translate(0, 0); }
+        }
+
+        .head-side {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.35rem;
+            padding-bottom: 0.1rem;
+        }
+
+        .head-note {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 0.35rem 0.55rem;
+            font-family: var(--font-mono);
+            font-size: 0.63rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .head-note .sep { color: rgba(252, 238, 10, 0.75); }
+
+        .live-dot {
+            flex: 0 0 auto;
+            width: 6px;
+            height: 6px;
+            background: var(--green);
+            box-shadow: 0 0 8px var(--green);
+            transform: rotate(45deg);
+            animation: pulse 2.4s ease-in-out infinite;
+        }
+
+        .head-link {
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .head-link:hover {
+            color: var(--yellow);
+            border-bottom-color: var(--yellow);
+        }
+
+        .head-link:focus-visible {
+            outline: 2px solid var(--yellow);
+            outline-offset: 3px;
+        }
+
+        /* ============ WORKSPACE ============ */
+        .workspace {
+            display: grid;
+            grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+            gap: 1.1rem;
+            align-items: stretch;
+            min-height: 0;
+        }
+
+        /* ============ PANELS ============ */
+        .panel {
+            --cut: 18px;
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        .panel::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            background: linear-gradient(155deg, rgba(13, 19, 27, 0.95), rgba(7, 11, 16, 0.93));
+            border: 1px solid rgba(44, 232, 245, 0.24);
+            border-left: 2px solid rgba(44, 232, 245, 0.55);
+            clip-path: polygon(
+                0 0,
+                calc(100% - var(--cut)) 0,
+                100% var(--cut),
+                100% 100%,
+                var(--cut) 100%,
+                0 calc(100% - var(--cut))
+            );
+        }
+
+        .panel-fold {
+            position: absolute;
+            top: 0;
+            right: 0;
+            z-index: -1;
+            width: var(--cut);
+            height: var(--cut);
+            background: rgba(44, 232, 245, 0.55);
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            pointer-events: none;
+        }
+
+        .output-panel::before {
+            border-color: rgba(252, 238, 10, 0.42);
+            border-left: 3px solid var(--yellow);
+            background: linear-gradient(155deg, rgba(15, 19, 23, 0.96), rgba(7, 10, 14, 0.95) 55%);
+        }
+
+        .output-panel .panel-fold { background: var(--yellow); }
+
+        .panel-head {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding: 0.82rem 2.1rem 0.76rem 1.15rem;
+            border-bottom: 1px solid rgba(44, 232, 245, 0.16);
+        }
+
+        .output-panel .panel-head { border-bottom-color: rgba(252, 238, 10, 0.2); }
+
+        .panel-title {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.1em;
+            line-height: 1;
+            text-transform: uppercase;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .panel-title .slash { color: var(--yellow); }
+
+        .panel-sub {
+            font-family: var(--font-mono);
+            font-weight: 400;
+            font-size: 0.62rem;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+        }
+
+        .panel-meta {
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .output-panel .panel-meta { color: var(--yellow); }
+
+        .panel-foot {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.7rem 0.9rem;
+            padding: 0.85rem 1.15rem 1rem;
+            border-top: 1px solid rgba(44, 232, 245, 0.14);
+            background: rgba(4, 7, 11, 0.55);
+            clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+        }
+
+        .output-panel .panel-foot { border-top-color: rgba(252, 238, 10, 0.18); }
+
+        .foot-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* ============ FORM ============ */
+        .form-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 1rem 1.15rem 0.35rem;
             overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(44, 232, 245, 0.4) transparent;
         }
+
+        .form-group { margin-bottom: 0.85rem; }
+
+        .form-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .form-row .form-group {
+            flex: 2 1 0;
+            min-width: 0;
+        }
+
+        .form-row .form-group:last-child {
+            flex: 1 1 0;
+            max-width: 180px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            margin-bottom: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--cyan);
+        }
+
+        .lbl-slash { color: var(--yellow); }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: var(--text);
+            background: rgba(6, 10, 14, 0.84);
+            border: 1px solid rgba(44, 232, 245, 0.24);
+            border-left: 2px solid rgba(44, 232, 245, 0.55);
+            border-radius: 0;
+            box-shadow: none;
+            transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input[type="text"]::placeholder,
+        textarea::placeholder {
+            color: rgba(147, 167, 178, 0.75);
+            opacity: 1;
+        }
+
+        input[type="text"]:hover,
+        textarea:hover,
+        select:hover {
+            border-color: rgba(44, 232, 245, 0.5);
+            border-left-color: rgba(44, 232, 245, 0.8);
+        }
+
+        input[type="text"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--yellow);
+            border-left-color: var(--yellow);
+            background: rgba(14, 16, 12, 0.95);
+            box-shadow: 0 0 0 1px rgba(252, 238, 10, 0.5), 0 0 22px rgba(252, 238, 10, 0.12);
+        }
+
+        textarea {
+            display: block;
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        .select-wrap { position: relative; }
+
+        .select-wrap::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 0.95rem;
+            width: 7px;
+            height: 7px;
+            margin-top: -5px;
+            border-right: 2px solid var(--yellow);
+            border-bottom: 2px solid var(--yellow);
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        select {
+            -webkit-appearance: none;
+            appearance: none;
+            padding-right: 2.4rem;
+            text-overflow: ellipsis;
+            cursor: pointer;
+        }
+
+        select option {
+            background: #0a0f15;
+            color: var(--text);
+        }
+
+        .loading-status,
+        .success-message,
+        .warning-message,
+        .error-message {
+            margin-top: 0.45rem;
+            font-family: var(--font-mono);
+            font-size: 0.64rem;
+            letter-spacing: 0.1em;
+            line-height: 1.55;
+            text-transform: uppercase;
+        }
+
+        .loading-status { color: var(--muted); }
+        .success-message { color: var(--green); }
+        .warning-message { color: var(--yellow); }
+        .error-message { color: var(--red); }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 0.55rem;
+        }
+
         .item {
             display: flex;
-            gap: 10px;
-            margin-bottom: 5px;
+            align-items: stretch;
+            gap: 0.45rem;
         }
-        .item input {
-            flex: 1;
+
+        .item input[type="text"] {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
         }
-        .loading-status {
-            color: #999;
-            font-size: 0.9em;
-            margin-bottom: 10px;
+
+        .btn-icon {
+            flex: 0 0 auto;
+            width: 40px;
+            display: grid;
+            place-items: center;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            line-height: 1;
+            color: var(--cyan);
+            background: rgba(44, 232, 245, 0.06);
+            border: 1px solid rgba(44, 232, 245, 0.28);
+            border-radius: 0;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
         }
-        .error-message {
-            color: #ff6666;
-            font-size: 0.9em;
-            margin-bottom: 10px;
+
+        .btn-icon:hover {
+            color: var(--red);
+            border-color: var(--red);
+            background: rgba(255, 42, 85, 0.1);
         }
-        .success-message {
-            color: #66ff66;
-            font-size: 0.9em;
-            margin-bottom: 10px;
+
+        .btn-icon:focus-visible {
+            outline: none;
+            color: var(--bg);
+            background: var(--yellow);
+            border-color: var(--yellow);
+            box-shadow: inset 0 0 0 2px var(--bg);
+        }
+
+        .btn-add {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.75rem 0.46rem;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.86rem;
+            letter-spacing: 0.13em;
+            line-height: 1;
+            text-transform: uppercase;
+            color: var(--cyan);
+            background: rgba(44, 232, 245, 0.05);
+            border: 1px dashed rgba(44, 232, 245, 0.42);
+            border-radius: 0;
+            cursor: pointer;
+            transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-add:hover {
+            color: var(--yellow);
+            border-color: var(--yellow);
+            background: rgba(252, 238, 10, 0.07);
+        }
+
+        .btn-add:focus-visible {
+            outline: 2px solid var(--yellow);
+            outline-offset: 2px;
+        }
+
+        /* ============ BUTTONS ============ */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.72rem 1.15rem 0.66rem;
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.12em;
+            line-height: 1;
+            text-transform: uppercase;
+            border: 0;
+            border-radius: 0;
+            cursor: pointer;
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+            transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn svg {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn:active { transform: translateY(1px); }
+
+        .btn-primary {
+            color: var(--bg);
+            background: var(--yellow);
+            box-shadow: inset 0 0 0 1px transparent;
+        }
+
+        .btn-primary:hover {
+            color: var(--yellow);
+            background: #0a0e13;
+            box-shadow: inset 0 0 0 1px var(--yellow);
+        }
+
+        .btn-primary:focus-visible {
+            outline: none;
+            color: var(--yellow);
+            background: #0a0e13;
+            box-shadow: inset 0 0 0 2px var(--yellow);
+        }
+
+        .btn-primary .icon-check { display: none; }
+
+        .btn-primary.is-copied,
+        .btn-primary.is-copied:hover,
+        .btn-primary.is-copied:focus-visible {
+            color: var(--bg);
+            background: var(--cyan);
+            box-shadow: inset 0 0 0 1px var(--cyan);
+        }
+
+        .btn-primary.is-copied .icon-copy { display: none; }
+        .btn-primary.is-copied .icon-check { display: block; }
+
+        .btn-primary.is-error,
+        .btn-primary.is-error:hover,
+        .btn-primary.is-error:focus-visible {
+            color: var(--bg);
+            background: var(--red);
+            box-shadow: inset 0 0 0 1px var(--red);
+        }
+
+        .btn-ghost {
+            flex: 1 1 auto;
+            color: var(--cyan);
+            background: rgba(44, 232, 245, 0.06);
+            box-shadow: inset 0 0 0 1px rgba(44, 232, 245, 0.42);
+        }
+
+        .btn-ghost:hover {
+            color: var(--bg);
+            background: var(--cyan);
+            box-shadow: inset 0 0 0 1px var(--cyan);
+        }
+
+        .btn-ghost:focus-visible {
+            outline: none;
+            color: var(--bg);
+            background: var(--yellow);
+            box-shadow: inset 0 0 0 2px var(--bg);
+        }
+
+        .status-msg {
+            flex: 1 1 10rem;
+            min-width: 0;
+            min-height: 1.3em;
+            font-family: var(--font-mono);
+            font-size: 0.66rem;
+            letter-spacing: 0.12em;
+            line-height: 1.5;
+            text-transform: uppercase;
+            color: var(--cyan);
+        }
+
+        .status-msg.is-err { color: var(--red); }
+
+        /* ============ OUTPUT ============ */
+        #readmeOutput {
+            flex: 1 1 auto;
+            min-height: 0;
+            margin: 0;
+            padding: 1.05rem 1.2rem;
+            overflow: auto;
+            overscroll-behavior: contain;
+            background: linear-gradient(180deg, rgba(4, 8, 12, 0.84), rgba(4, 7, 10, 0.7));
+            color: #d9eef2;
+            font-family: var(--font-mono);
+            font-size: clamp(0.7rem, 0.82vw, 0.8rem);
+            line-height: 1.55;
+            white-space: pre;
+            tab-size: 4;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(44, 232, 245, 0.42) transparent;
+        }
+
+        #readmeOutput:focus-visible {
+            outline: 2px solid var(--yellow);
+            outline-offset: -2px;
+        }
+
+        .form-body::-webkit-scrollbar,
+        #readmeOutput::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        .form-body::-webkit-scrollbar-track,
+        #readmeOutput::-webkit-scrollbar-track {
+            background: rgba(44, 232, 245, 0.04);
+        }
+
+        .form-body::-webkit-scrollbar-thumb,
+        #readmeOutput::-webkit-scrollbar-thumb {
+            background: rgba(44, 232, 245, 0.32);
+            border: 2px solid #070b10;
+        }
+
+        .form-body::-webkit-scrollbar-thumb:hover,
+        #readmeOutput::-webkit-scrollbar-thumb:hover {
+            background: rgba(252, 238, 10, 0.6);
+        }
+
+        .form-body::-webkit-scrollbar-corner,
+        #readmeOutput::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.35rem 1rem;
+            padding-top: 0.1rem;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(147, 167, 178, 0.88);
+        }
+
+        .footer .sep { color: var(--yellow); }
+
+        .footer b {
+            font-weight: 400;
+            color: var(--cyan);
+        }
+
+        /* ============ ENTRANCE ============ */
+        @keyframes rise {
+            from { opacity: 0; translate: 0 14px; }
+            to   { opacity: 1; translate: 0 0; }
+        }
+
+        .page-head, .panel, .footer {
+            animation: rise 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        .page-head { animation-delay: 0.05s; }
+        .panel { animation-delay: calc(0.14s + var(--i, 0) * 80ms); }
+        .footer { animation-delay: 0.36s; }
+
+        /* ============ DESKTOP APP LAYOUT ============ */
+        @media (min-width: 981px) {
+            body {
+                height: 100vh;
+                height: 100dvh;
+                overflow: hidden;
+            }
+
+            .workspace {
+                flex: 1 1 auto;
+                grid-template-rows: minmax(0, 1fr);
+            }
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 1180px) {
+            .hud-center { display: none; }
+        }
+
+        @media (max-width: 980px) {
+            .shell {
+                max-width: 900px;
+                padding-bottom: 1.1rem;
+            }
+
+            .workspace {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.1rem;
+            }
+
+            .form-body {
+                overflow: visible;
+                padding-bottom: 0.35rem;
+            }
+
+            #readmeOutput {
+                flex: 0 0 auto;
+                height: 58vh;
+                min-height: 280px;
+                max-height: 620px;
+            }
+
+            .page-title { font-size: clamp(2rem, 5.6vw, 2.7rem); }
+        }
+
+        @media (max-width: 700px) {
+            .head-side {
+                align-items: flex-start;
+                padding-bottom: 0;
+            }
+
+            .head-note { justify-content: flex-start; }
+
+            .page-head { align-items: flex-start; }
+        }
+
+        @media (max-width: 620px) {
+            .shell {
+                padding: 0.95rem 0.85rem 1rem;
+                gap: 0.9rem;
+            }
+
+            .page-title { font-size: clamp(1.65rem, 7.4vw, 2.2rem); }
+            .eyebrow { font-size: 0.62rem; }
+
+            .panel { --cut: 14px; }
+
+            .panel-head { padding: 0.75rem 1.75rem 0.7rem 0.9rem; }
+            .panel-title { font-size: 1.08rem; gap: 0.4rem; }
+            .panel-sub, .panel-meta { font-size: 0.56rem; letter-spacing: 0.12em; }
+
+            .form-body { padding: 0.9rem 0.9rem 0.3rem; }
+
+            /* 16px prevents iOS Safari from zooming in on focus */
+            input[type="text"],
+            textarea,
+            select { font-size: 16px; }
+
+            .btn-icon { width: 44px; }
+
+            .panel-foot { padding: 0.8rem 0.9rem 0.95rem; }
+
+            .output-panel .panel-foot .btn-primary {
+                flex: 1 1 100%;
+                padding: 0.78rem 1rem 0.72rem;
+            }
+
+            .status-msg { flex-basis: 100%; }
+
+            #readmeOutput {
+                height: 54vh;
+                padding: 0.9rem 0.9rem;
+                font-size: 0.78rem;
+            }
+
+            .footer {
+                justify-content: center;
+                text-align: center;
+                gap: 0.4rem;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .hud-extra { display: none; }
+        }
+
+        @media (max-width: 400px) {
+            .foot-note { font-size: 0.56rem; }
+            .panel-meta { letter-spacing: 0.08em; }
+            .form-row { gap: 0.55rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                animation-delay: 0s !important;
+                transition-duration: 0.001ms !important;
+            }
+
+            .bg-grid, .bg-sweep, .fx-grain, .glitch::before, .glitch::after, .live-dot, .hud-dot {
+                animation: none !important;
+            }
+
+            .bg-sweep, .glitch::before, .glitch::after {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="input-section">
-            <h1>README Generator</h1>
-            
-            <div class="section">
-                <div class="form-group">
-                    <label for="asciiArt">ASCII Art:</label>
-                    <div id="asciiArtStatus" class="loading-status">Loading ASCII art files...</div>
-                    <select id="asciiArt">
-                        <option value="">Loading...</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="title">Title:</label>
-                    <input type="text" id="title" placeholder="Enter project title">
-                </div>
-
-                <div class="form-group">
-                    <label for="description">Description:</label>
-                    <textarea id="description" placeholder="Enter project description" rows="3"></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label for="version">Version:</label>
-                    <input type="text" id="version" placeholder="1.0.0">
-                </div>
-
-                <div class="form-group">
-                    <label>Change Log:</label>
-                    <div id="changeLog">
-                        <div class="item">
-                            <input type="text" class="change-log-input" placeholder="Change log entry">
-                            <button onclick="removeItem(this)">Remove</button>
-                        </div>
-                    </div>
-                    <button onclick="addChangeLog()">Add Entry</button>
-                </div>
-
-                <div class="form-group">
-                    <label>Release Notes:</label>
-                    <div id="releaseNotes">
-                        <div class="item">
-                            <input type="text" class="release-note-input" placeholder="Release note">
-                            <button onclick="removeItem(this)">Remove</button>
-                        </div>
-                    </div>
-                    <button onclick="addReleaseNote()">Add Note</button>
-                </div>
-
-                <div class="form-group">
-                    <label>Hardware:</label>
-                    <div id="hardware">
-                        <div class="item">
-                            <input type="text" class="hardware-item" placeholder="Hardware component or specifications">
-                            <button onclick="removeItem(this)">Remove</button>
-                        </div>
-                    </div>
-                    <button onclick="addHardware()">Add Hardware</button>
-                </div>
-
-                <div class="form-group">
-                    <label>Credits:</label>
-                    <div id="developers">
-                        <div class="item">
-                            <input type="text" class="developer-name" placeholder="Developer name" value="dogenado">
-                            <button onclick="removeItem(this)">Remove</button>
-                        </div>
-                    </div>
-                    <button onclick="addDeveloper()">Add Developer</button>
-                </div>
-
-                <div class="form-group">
-                    <label for="additionalThanks">Additional Thanks:</label>
-                    <textarea id="additionalThanks" placeholder="Enter additional thanks" rows="3"></textarea>
-                </div>
-
-                <button onclick="generateReadme()">Generate README</button>
-                <button onclick="copyToClipboard()">Copy to Clipboard</button>
-            </div>
-        </div>
-
-        <div class="output-section">
-            <h2>Generated README</h2>
-            <div id="readmeOutput"></div>
-        </div>
+    <div class="bg" aria-hidden="true">
+        <div class="bg-logo"></div>
+        <div class="bg-grid"></div>
+        <div class="bg-sweep"></div>
     </div>
+    <div class="fx-vignette" aria-hidden="true"></div>
+    <div class="fx-scanlines" aria-hidden="true"></div>
+    <div class="fx-grain" aria-hidden="true"></div>
+
+    <header class="hud">
+        <div class="hud-side">
+            <span class="hud-dot" aria-hidden="true"></span>
+            <span>SYS://<span class="ok">ONLINE</span></span>
+            <span class="hud-extra"><span class="hud-sep">//</span> README_GEN</span>
+        </div>
+        <div class="hud-center" aria-hidden="true">/// README FORGE <b>//</b> BUILD TERMINAL <b>//</b> 2077</div>
+        <div class="hud-side">
+            <span class="hud-extra">LOCAL TIME <span class="hud-sep">//</span></span>
+            <span class="hud-clock" id="clock">00:00:00</span>
+        </div>
+    </header>
+
+    <main class="shell">
+        <header class="page-head">
+            <div class="head-title">
+                <p class="eyebrow">
+                    <span class="slash">//</span> DEV TOOL
+                    <span class="eyebrow-node">README_GEN</span>
+                </p>
+                <h1 class="page-title glitch" data-text="README GENERATOR">README GENERATOR</h1>
+            </div>
+            <div class="head-side">
+                <p class="head-note">
+                    <span class="live-dot" aria-hidden="true"></span> LIVE PREVIEW
+                    <span class="sep">//</span> AUTO-SYNC
+                    <span class="sep">//</span> MARKDOWN READY
+                </p>
+                <a class="head-link" href="https://dogenado.dev/">&larr; Back to dogenado.dev</a>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <!-- ============ INPUT PANEL ============ -->
+            <section class="panel form-panel" aria-labelledby="formTitle" style="--i: 0">
+                <span class="panel-fold" aria-hidden="true"></span>
+                <div class="panel-head">
+                    <h2 class="panel-title" id="formTitle">
+                        <span class="slash">//</span> INPUT
+                        <span class="panel-sub">PROJECT DATA</span>
+                    </h2>
+                    <span class="panel-meta" id="formMeta">[ STANDBY ]</span>
+                </div>
+
+                <form class="form-body" id="readmeForm" autocomplete="off" novalidate>
+                    <div class="form-group">
+                        <label class="field-label" for="asciiArt"><span class="lbl-slash">//</span> ASCII Art</label>
+                        <div class="select-wrap">
+                            <select id="asciiArt">
+                                <option value="">Loading...</option>
+                            </select>
+                        </div>
+                        <div id="asciiArtStatus" class="loading-status" role="status" aria-live="polite">Loading ASCII art files...</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="field-label" for="title"><span class="lbl-slash">//</span> Title</label>
+                            <input type="text" id="title" placeholder="Enter project title">
+                        </div>
+                        <div class="form-group">
+                            <label class="field-label" for="version"><span class="lbl-slash">//</span> Version</label>
+                            <input type="text" id="version" placeholder="1.0.0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="field-label" for="description"><span class="lbl-slash">//</span> Description</label>
+                        <textarea id="description" placeholder="Enter project description" rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="field-label" id="changeLogLabel"><span class="lbl-slash">//</span> Change Log</span>
+                        <div class="item-list" id="changeLog" aria-labelledby="changeLogLabel">
+                            <div class="item">
+                                <input type="text" class="change-log-input" placeholder="Change log entry" aria-label="Change log entry">
+                                <button type="button" class="btn-icon" aria-label="Remove change log entry" title="Remove change log entry">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" id="addChangeLogBtn">+ Add Entry</button>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="field-label" id="releaseNotesLabel"><span class="lbl-slash">//</span> Release Notes</span>
+                        <div class="item-list" id="releaseNotes" aria-labelledby="releaseNotesLabel">
+                            <div class="item">
+                                <input type="text" class="release-note-input" placeholder="Release note" aria-label="Release note">
+                                <button type="button" class="btn-icon" aria-label="Remove release note" title="Remove release note">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" id="addReleaseNoteBtn">+ Add Note</button>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="field-label" id="hardwareLabel"><span class="lbl-slash">//</span> Hardware</span>
+                        <div class="item-list" id="hardware" aria-labelledby="hardwareLabel">
+                            <div class="item">
+                                <input type="text" class="hardware-item" placeholder="Hardware component or specifications" aria-label="Hardware component or specifications">
+                                <button type="button" class="btn-icon" aria-label="Remove hardware item" title="Remove hardware item">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" id="addHardwareBtn">+ Add Hardware</button>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="field-label" id="developersLabel"><span class="lbl-slash">//</span> Credits</span>
+                        <div class="item-list" id="developers" aria-labelledby="developersLabel">
+                            <div class="item">
+                                <input type="text" class="developer-name" placeholder="Developer name" aria-label="Developer name" value="dogenado">
+                                <button type="button" class="btn-icon" aria-label="Remove developer" title="Remove developer">&times;</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-add" id="addDeveloperBtn">+ Add Developer</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="field-label" for="additionalThanks"><span class="lbl-slash">//</span> Additional Thanks</label>
+                        <textarea id="additionalThanks" placeholder="Enter additional thanks" rows="3"></textarea>
+                    </div>
+                </form>
+
+                <div class="panel-foot">
+                    <button type="button" class="btn btn-ghost" id="generateBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8"/><path d="M20 3v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 16"/><path d="M4 21v-5h5"/></svg>
+                        <span>Generate README</span>
+                    </button>
+                    <span class="foot-note"><span class="live-dot" aria-hidden="true"></span> Auto-sync</span>
+                </div>
+            </section>
+
+            <!-- ============ OUTPUT PANEL ============ -->
+            <section class="panel output-panel" aria-labelledby="outputTitle" style="--i: 1">
+                <span class="panel-fold" aria-hidden="true"></span>
+                <div class="panel-head">
+                    <h2 class="panel-title" id="outputTitle">
+                        <span class="slash">//</span> OUTPUT
+                        <span class="panel-sub">README.MD</span>
+                    </h2>
+                    <span class="panel-meta" id="readmeStats">[ STANDBY ]</span>
+                </div>
+
+                <pre id="readmeOutput" tabindex="0" aria-label="Generated README"></pre>
+
+                <div class="panel-foot output-foot">
+                    <button type="button" class="btn btn-primary" id="copyBtn" aria-label="Copy generated README to clipboard">
+                        <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11.5" rx="1"/><path d="M5 15.5V4h11"/></svg>
+                        <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.6l5 5 10-11.2"/></svg>
+                        <span class="copy-label">Copy to Clipboard</span>
+                    </button>
+                    <span class="status-msg" id="copyStatus" role="status" aria-live="polite"></span>
+                </div>
+            </section>
+        </div>
+
+        <footer class="footer">
+            <span>&copy; <span id="year">2026</span> DOGENADO <span class="sep">//</span> END OF LINE</span>
+            <span>README_GEN v2.0.77 <span class="sep">//</span> <b>ALL SYSTEMS NOMINAL</b></span>
+        </footer>
+    </main>
 
     <script>
-        // ASCII art storage
+        // ---------- HUD clock + footer year ----------
+        (function () {
+            var clock = document.getElementById('clock');
+            function tick() {
+                var d = new Date();
+                clock.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()]
+                    .map(function (n) { return String(n).padStart(2, '0'); })
+                    .join(':');
+            }
+            if (clock) {
+                tick();
+                setInterval(tick, 1000);
+            }
+            var year = document.getElementById('year');
+            if (year) year.textContent = new Date().getFullYear();
+        })();
+
+        // ---------- ASCII art storage ----------
         var asciiArtCache = {};
         var currentAsciiArt = '';
         var currentAsciiArtName = '';
+        var asciiStatusTimer;
 
         // Initialize the app
         function initApp() {
+            setupEventListeners();
             loadAsciiArtFiles();
+        }
+
+        // Update the ASCII art status line
+        function setAsciiStatus(text, className, clearAfter) {
+            var el = document.getElementById('asciiArtStatus');
+            if (!el) return;
+            clearTimeout(asciiStatusTimer);
+            el.className = className || 'loading-status';
+            el.textContent = text;
+            if (clearAfter) {
+                asciiStatusTimer = setTimeout(function () {
+                    el.textContent = '';
+                    el.className = 'loading-status';
+                }, clearAfter);
+            }
         }
 
         // Load ASCII art files dynamically
         function loadAsciiArtFiles() {
-            var statusDiv = document.getElementById('asciiArtStatus');
-            var select = document.getElementById('asciiArt');
-            
-            statusDiv.textContent = 'Loading ASCII art files...';
-            
-            // First try to load from the index file
+            setAsciiStatus('Loading ASCII art files...', 'loading-status');
+
             fetch('ascii/art-index.json')
-                .then(function(response) {
+                .then(function (response) {
                     if (!response.ok) {
                         throw new Error('Could not load art index file');
                     }
                     return response.json();
                 })
-                .then(function(files) {
-                    statusDiv.textContent = 'Found ' + files.length + ' ASCII art files. Loading content...';
-                    return Promise.all(files.map(function(file) {
+                .then(function (files) {
+                    if (!Array.isArray(files)) {
+                        throw new Error('Art index file is not a list');
+                    }
+                    setAsciiStatus('Found ' + files.length + ' ASCII art files. Loading content...', 'loading-status');
+                    return Promise.all(files.map(function (file) {
                         return loadAsciiArtFile(file);
                     }));
                 })
-                .then(function() {
+                .then(function () {
                     populateAsciiDropdown();
-                    setupEventListeners();
                     generateReadme();
-                    statusDiv.textContent = 'ASCII art loaded successfully!';
-                    setTimeout(function() {
-                        statusDiv.textContent = '';
-                    }, 2000);
+                    setAsciiStatus('ASCII art loaded: ' + Object.keys(asciiArtCache).length + ' files.', 'success-message', 2600);
                 })
-                .catch(function(error) {
-                    statusDiv.className = 'error-message';
-                    
-                    // Check if this is likely a CORS/local file issue
-                    if (error.message.includes('fetch') || error.message.includes('NetworkError')) {
-                        statusDiv.textContent = 'Network error loading files. This happens when opening files directly. Please use a local server or deploy to GitHub Pages.';
-                    } else {
-                        statusDiv.textContent = 'Error loading ASCII art: ' + error.message + '. Please make sure the files exist in the ascii directory.';
-                    }
+                .catch(function (error) {
                     console.error('Error loading ASCII art:', error);
-                    
-                    // Fallback to embedded example art for testing
-                    loadFallbackArt();
+                    var message = String((error && error.message) || '');
+                    var reason;
+                    if (window.location.protocol === 'file:' || /fetch|network/i.test(message)) {
+                        reason = 'Could not read ascii/ files over this connection.';
+                    } else {
+                        reason = 'Could not read ascii/ files (' + message + ').';
+                    }
+                    loadFallbackArt(reason);
                 });
         }
 
         // Fallback art for testing when files can't be loaded
-        function loadFallbackArt() {
-            var statusDiv = document.getElementById('asciiArtStatus');
-            statusDiv.className = 'success-message';
-            statusDiv.textContent = 'Loading fallback ASCII art for demo purposes...';
-            
+        function loadFallbackArt(reason) {
             asciiArtCache = {
                 'Demo ASCII Art': '   ###    ###   ######   #######   ######   #######  \n  ## ##   ## ##  ##   ##  ##     ## ##   ##  ##     ## \n ##   ## ##   ## ##   ##  ##     ## ##    ## ##     ## \n##     ## ##     ## ######   ##     ## ##       ##     ## \n######### ######### ##   ##  ##     ## ##       ######### \n##     ## ##     ## ##   ##  ##     ## ##    ## ##     ## \n##     ## ##     ## ##   ##  ##     ## ##   ##  ##     ## \n##     ## ##     ## ######    #######   ######    #######  '
             };
-            
+
             populateAsciiDropdown();
-            setupEventListeners();
             generateReadme();
-            
-            statusDiv.textContent = 'Demo mode loaded. Add ASCII art files to ascii/ directory for full functionality.';
+
+            var meta = document.getElementById('formMeta');
+            if (meta) meta.textContent = '[ DEMO ART ]';
+
+            setAsciiStatus(
+                (reason ? reason + ' ' : '') + 'Demo art loaded. Add ASCII art files to the ascii/ directory for the full set.',
+                'warning-message'
+            );
         }
 
         // Load individual ASCII art file
         function loadAsciiArtFile(filename) {
             return fetch('ascii/' + filename)
-                .then(function(response) {
+                .then(function (response) {
                     if (!response.ok) {
                         throw new Error('Could not load file: ' + filename);
                     }
                     return response.text();
                 })
-                .then(function(content) {
+                .then(function (content) {
                     // Normalize line endings and remove trailing spaces
                     content = content.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
                     content = content.replace(/[ \t]+$/gm, '');
-                    
+
                     var name = filename.replace('.txt', '').replace(/-/g, ' ').replace(/_/g, ' ');
                     asciiArtCache[name] = content;
-                    console.log('Loaded ASCII art:', name, 'with', content.split('\n').length, 'lines');
                     return name;
                 });
         }
@@ -281,116 +1360,147 @@
         function populateAsciiDropdown() {
             var select = document.getElementById('asciiArt');
             select.innerHTML = '';
-            
+
             var options = Object.keys(asciiArtCache);
             options.sort();
-            
+
             // Move "ascii dogenado" to the front if it exists
             var dogenadoIndex = options.indexOf('ascii dogenado');
             if (dogenadoIndex > -1) {
                 var dogenado = options.splice(dogenadoIndex, 1)[0];
                 options.unshift(dogenado);
             }
-            
+
             for (var i = 0; i < options.length; i++) {
                 var option = document.createElement('option');
                 option.value = options[i];
                 option.textContent = options[i];
                 select.appendChild(option);
             }
-            
+
             if (options.length > 0) {
                 select.value = options[0];
                 currentAsciiArtName = options[0];
                 currentAsciiArt = asciiArtCache[options[0]];
             }
+
+            var meta = document.getElementById('formMeta');
+            if (meta) {
+                meta.textContent = '[ ' + options.length + (options.length === 1 ? ' ART FILE' : ' ART FILES') + ' ]';
+            }
         }
 
-        // Set up event listeners
+        // Set up event listeners (delegated on the form so new rows live-update too)
         function setupEventListeners() {
-            // ASCII art change
             var asciiSelect = document.getElementById('asciiArt');
             if (asciiSelect) {
-                asciiSelect.addEventListener('change', function() {
+                asciiSelect.addEventListener('change', function () {
                     currentAsciiArtName = this.value;
                     currentAsciiArt = asciiArtCache[this.value];
-                    console.log('Selected ASCII art:', currentAsciiArtName);
+                    var output = document.getElementById('readmeOutput');
+                    if (output) output.scrollTop = 0;
                     generateReadme();
                 });
             }
 
-            // Auto-generate on input change
-            var inputs = ['title', 'description', 'version', 'additionalThanks'];
-            for (var i = 0; i < inputs.length; i++) {
-                var element = document.getElementById(inputs[i]);
-                if (element) {
-                    element.addEventListener('input', generateReadme);
-                }
+            var form = document.getElementById('readmeForm');
+            if (form) {
+                form.addEventListener('input', function (event) {
+                    var target = event.target;
+                    if (!target || target.tagName === 'SELECT') return;
+                    generateReadme();
+                });
+
+                form.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    generateReadme();
+                });
+
+                form.addEventListener('click', function (event) {
+                    var btn = event.target && event.target.closest ? event.target.closest('.btn-icon') : null;
+                    if (btn) removeItem(btn);
+                });
             }
+
+            var generateBtn = document.getElementById('generateBtn');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', function () { generateReadme(); });
+            }
+
+            var addChangeLogBtn = document.getElementById('addChangeLogBtn');
+            if (addChangeLogBtn) addChangeLogBtn.addEventListener('click', addChangeLog);
+
+            var addNoteBtn = document.getElementById('addReleaseNoteBtn');
+            if (addNoteBtn) addNoteBtn.addEventListener('click', addReleaseNote);
+
+            var addHardwareBtn = document.getElementById('addHardwareBtn');
+            if (addHardwareBtn) addHardwareBtn.addEventListener('click', addHardware);
+
+            var addDeveloperBtn = document.getElementById('addDeveloperBtn');
+            if (addDeveloperBtn) addDeveloperBtn.addEventListener('click', addDeveloper);
+
+            var copyBtn = document.getElementById('copyBtn');
+            if (copyBtn) copyBtn.addEventListener('click', copyToClipboard);
+        }
+
+        // Build a repeatable input row
+        function createItemRow(inputClass, placeholder, ariaLabel, value) {
+            var row = document.createElement('div');
+            row.className = 'item';
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.className = inputClass;
+            input.placeholder = placeholder;
+            input.setAttribute('aria-label', ariaLabel);
+            if (value) input.value = value;
+
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-icon';
+            btn.setAttribute('aria-label', 'Remove ' + ariaLabel.toLowerCase());
+            btn.title = 'Remove ' + ariaLabel.toLowerCase();
+            btn.innerHTML = '&times;';
+
+            row.appendChild(input);
+            row.appendChild(btn);
+            return row;
+        }
+
+        function appendItem(containerId, inputClass, placeholder, ariaLabel) {
+            var container = document.getElementById(containerId);
+            if (!container) return;
+            var row = createItemRow(inputClass, placeholder, ariaLabel);
+            container.appendChild(row);
+            row.querySelector('input').focus();
         }
 
         function addChangeLog() {
-            var container = document.getElementById('changeLog');
-            var div = document.createElement('div');
-            div.className = 'item';
-            div.innerHTML = '<input type="text" class="change-log-input" placeholder="Change log entry"><button onclick="removeItem(this)">Remove</button>';
-            container.appendChild(div);
-            
-            // Add event listener to new input
-            var inputs = div.getElementsByTagName('input');
-            if (inputs.length > 0) {
-                inputs[0].addEventListener('input', generateReadme);
-            }
+            appendItem('changeLog', 'change-log-input', 'Change log entry', 'Change log entry');
         }
 
         function addReleaseNote() {
-            var container = document.getElementById('releaseNotes');
-            var div = document.createElement('div');
-            div.className = 'item';
-            div.innerHTML = '<input type="text" class="release-note-input" placeholder="Release note"><button onclick="removeItem(this)">Remove</button>';
-            container.appendChild(div);
-            
-            // Add event listener to new input
-            var inputs = div.getElementsByTagName('input');
-            if (inputs.length > 0) {
-                inputs[0].addEventListener('input', generateReadme);
-            }
+            appendItem('releaseNotes', 'release-note-input', 'Release note', 'Release note');
         }
 
         function addDeveloper() {
-            var container = document.getElementById('developers');
-            var div = document.createElement('div');
-            div.className = 'item';
-            div.innerHTML = '<input type="text" class="developer-name" placeholder="Developer name"><button onclick="removeItem(this)">Remove</button>';
-            container.appendChild(div);
-            
-            // Add event listener to new input
-            var inputs = div.getElementsByTagName('input');
-            if (inputs.length > 0) {
-                inputs[0].addEventListener('input', generateReadme);
-            }
+            appendItem('developers', 'developer-name', 'Developer name', 'Developer name');
         }
 
         function addHardware() {
-            var container = document.getElementById('hardware');
-            var div = document.createElement('div');
-            div.className = 'item';
-            div.innerHTML = '<input type="text" class="hardware-item" placeholder="Hardware component or specifications"><button onclick="removeItem(this)">Remove</button>';
-            container.appendChild(div);
-            
-            // Add event listener to new input
-            var inputs = div.getElementsByTagName('input');
-            if (inputs.length > 0) {
-                inputs[0].addEventListener('input', generateReadme);
-            }
+            appendItem('hardware', 'hardware-item', 'Hardware component or specifications', 'Hardware component or specifications');
         }
 
         function removeItem(button) {
             var parent = button.parentElement;
+            if (!parent) return;
             var container = parent.parentElement;
-            if (container.children.length > 1) {
+            if (container && container.children.length > 1) {
+                var prev = parent.previousElementSibling;
                 parent.remove();
                 generateReadme();
+                var focusTarget = (prev && prev.querySelector('input')) || container.nextElementSibling;
+                if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
             }
         }
 
@@ -413,7 +1523,7 @@
 
         function generateReadme() {
             if (!currentAsciiArt) return;
-            
+
             var title = document.getElementById('title').value || 'Project Title';
             var description = document.getElementById('description').value || 'Project description goes here.';
             var version = document.getElementById('version').value || '1.0.0';
@@ -497,15 +1607,72 @@
             if (output) {
                 output.textContent = readme;
             }
+
+            // Output stats in the panel header
+            var stats = document.getElementById('readmeStats');
+            if (stats) {
+                var lineCount = readme.split('\n').length;
+                var kb = (readme.length / 1024).toFixed(1);
+                stats.textContent = '[ ' + lineCount + ' LINES // ' + kb + ' KB ]';
+            }
         }
+
+        // Copy plain text with a legacy fallback for non-secure contexts
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text).then(
+                    function () { return true; },
+                    function () { return legacyCopy(text); }
+                );
+            }
+            return Promise.resolve(legacyCopy(text));
+        }
+
+        function legacyCopy(text) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            ta.remove();
+            return ok;
+        }
+
+        var copyResetTimer;
 
         function copyToClipboard() {
             var output = document.getElementById('readmeOutput');
-            if (output) {
-                navigator.clipboard.writeText(output.textContent).then(function() {
-                    alert('Copied to clipboard!');
-                });
-            }
+            var copyBtn = document.getElementById('copyBtn');
+            var status = document.getElementById('copyStatus');
+            if (!output || !copyBtn) return;
+
+            var label = copyBtn.querySelector('.copy-label');
+            copyText(output.textContent).then(function (ok) {
+                clearTimeout(copyResetTimer);
+                copyBtn.classList.toggle('is-copied', ok);
+                copyBtn.classList.toggle('is-error', !ok);
+                if (label) label.textContent = ok ? 'Copied' : 'Failed';
+                if (status) {
+                    status.textContent = ok
+                        ? '// Copied to clipboard'
+                        : '// Copy failed — select the output and press Ctrl+C';
+                    status.classList.toggle('is-err', !ok);
+                }
+
+                copyResetTimer = setTimeout(function () {
+                    copyBtn.classList.remove('is-copied', 'is-error');
+                    if (label) label.textContent = 'Copy to Clipboard';
+                    if (status) {
+                        status.textContent = '';
+                        status.classList.remove('is-err');
+                    }
+                }, 2800);
+            });
         }
 
         // Initialize when page loads
